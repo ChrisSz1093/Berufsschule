@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verkaufskalkulation Vigo (Schulungsnachbau)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px Tahoma,"Segoe UI",Arial,sans-serif;color:#000;background:#e4edf6;height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:2px;padding:2px 6px;flex-wrap:wrap}
+#menu{background:linear-gradient(#fdfeff,#dbe7f3);border-bottom:1px solid #b5c7da;gap:18px;padding:4px 10px}
+#menu u{text-underline-offset:2px}
+#std{background:linear-gradient(#eef4fa,#cfdeee);border-bottom:1px solid #a9bed6;min-height:30px}
+#title{font-size:16px;font-weight:bold;color:#0a2c55;padding:7px 12px;background:linear-gradient(90deg,#f7fafd,#c9dbee);border-bottom:1px solid #a9bed6}
+#app{background:#dbe7f3;border-bottom:1px solid #a9bed6;min-height:28px}
+button{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:2px;padding:2px 6px;cursor:pointer;min-width:24px;height:22px}
+button:hover{background:linear-gradient(#fffbe3,#ffe28a);border-color:#c79a1c}
+#app button{border-color:#9db3cc;background:linear-gradient(#fff,#d5e3f2)}
+#app button:hover{background:linear-gradient(#fffbe3,#ffe28a)}
+#cmd{width:150px;height:20px;border:1px solid #7f9db9;margin:0 4px;padding:0 4px;font:inherit}
+.sep{width:1px;height:18px;background:#9db3cc;margin:0 5px}
+.ok{color:#14862a;font-weight:bold}.warn{color:#c98a00}.stop{color:#c62718}
+#work{flex:1;overflow:auto;padding:10px;min-height:0}
+.box{border:1px solid #9db3cc;border-radius:3px;margin-bottom:10px;background:#eef4fa;max-width:760px}
+.box h2{font-size:12px;padding:3px 8px;background:linear-gradient(#e9f1fa,#c6d8ec);border-bottom:1px solid #9db3cc}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:3px 20px;padding:8px}
+.f{display:grid;grid-template-columns:105px auto 1fr;gap:6px;align-items:center}
+.f span{border:1px solid #a7b8cc;background:#e6ecf3;padding:1px 5px;height:19px;min-width:76px;white-space:nowrap}
+.f em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw{overflow-x:auto;padding:6px}
+table{width:100%;min-width:520px;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #b7c6d9;padding:0 6px;height:24px;text-align:left;white-space:nowrap}
+th{background:linear-gradient(#f2f7fc,#c3d6ec);font-weight:normal;color:#0a2c55}
+tbody tr:nth-child(even){background:#eef4fb}
+tbody tr:focus-within{background:#ffe9a2}
+td.sel{width:18px;padding:0;background:linear-gradient(#eaf2fa,#c3d6ec)}
+tr.sum td{font-weight:bold}
+tr.fin td:not(.sel){font-weight:bold;background:#fdf3b5;border-top:2px solid #333}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.c{text-align:center;width:36px}
+.in{padding:1px 2px}
+input[aria-label*="in "]{width:100%;height:20px;border:1px solid #7f9db9;background:#fff;font:inherit;text-align:right;padding:0 4px}
+td input:focus,#cmd:focus{background:#fff3a8;outline:1px solid #c79a1c}
+footer{display:flex;justify-content:space-between;gap:10px;background:linear-gradient(#f4f8fc,#cfdeee);border-top:1px solid #8ea6c3;padding:3px 8px}
+footer .sys{display:flex;white-space:nowrap}
+footer .sys span{border-left:1px solid #9db3cc;padding:0 9px}
+@media(max-width:600px){#menu,footer .sys{display:none}}
+/* Tablet / Touch */
+button,input{touch-action:manipulation}
+@media (pointer:coarse){
+ body{font-size:16px;height:100dvh}
+ #menu{display:none}
+ .bar{gap:6px;padding:5px 8px}
+ button{height:44px;min-width:44px;font-size:17px;padding:0 12px}
+ #app button{font-size:15px}
+ #cmd{height:40px;font-size:16px}
+ #title{font-size:18px}
+ .box{max-width:960px;margin-left:auto;margin-right:auto}
+ .box h2{font-size:16px;padding:8px 10px}
+ .fields{gap:8px 20px}
+ .f{grid-template-columns:125px auto 1fr}
+ .f span{height:30px;padding:5px 8px}
+ th,td{height:52px;padding:0 8px}
+ thead th{height:40px}
+ .tw table{min-width:0}
+ .c{width:40px}
+ td.sel,thead th:first-child{display:none}
+ td.in{padding:4px}
+ td input[aria-label]{height:44px;font-size:18px}
+ footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));font-size:14px}
+ footer .sys span:not(:last-child){display:none}
+}
+@media (pointer:coarse) and (max-width:700px){
+ footer .sys{display:none}
+}
+.u{display:flex;align-items:center;gap:4px}
+.u b{font-weight:normal;min-width:14px}
+.u input{flex:1;min-width:0}
+td.n:empty::after{content:"€";color:#6b7a90}
+td.n:empty{text-align:right}
+input[readonly]{background:#e6ecf3!important;border-color:#a7b8cc!important;pointer-events:none;color:#000}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;font-size:10px;font-weight:normal;color:#0a2c55;background:#dbe7f5;border:1px solid #9db3cc;border-radius:8px;vertical-align:middle}
+.tb{padding:8px 10px}.tb p+p{margin-top:6px}
+.tb ol{margin:6px 0 0 24px}.tb li+li{margin-top:4px}.chk{display:block;font-size:.92em}.chk.ok{color:#14862a}.chk.bad{color:#c62718}
+.dh{display:flex;align-items:center;gap:8px}.dh img{height:22px;width:auto;display:block}
+@media (pointer:coarse){.dh img{height:30px}}
+.tb ul{margin:2px 0 2px 22px}.tb li li{margin-top:0}
+</style>
+</head>
+<body>
+<div class="bar" id="menu"><span><u>K</u>alkulation</span><span><u>B</u>earbeiten</span><span><u>S</u>pringen</span><span><u>Z</u>usätze</span><span>S<u>y</u>stem</span><span><u>H</u>ilfe</span></div>
+<div class="bar" id="std">
+<button class="ok" id="enter" title="Weiter (Enter)">✔</button><input id="cmd" aria-label="Befehlsfeld">
+<button data-a="save" title="Sichern (Strg+S)">💾</button><span class="sep"></span>
+<button data-a="clear" class="ok" title="Zurück (F3)">◀</button><button data-a="clear" class="warn" title="Beenden">▲</button><button data-a="clear" class="stop" title="Abbrechen">✖</button><span class="sep"></span>
+<button data-a="print" title="Drucken">🖨</button><button data-a="help" title="Hilfe">❓</button>
+</div>
+<div id="title">Verkaufskalkulation ändern: Konditionen</div>
+<div class="bar" id="app"><button id="clear">🗋 Leeren</button><button data-a="save">💾 Sichern</button></div>
+<div id="work">
+<section class="box"><h2>Kopfdaten</h2><div class="fields">
+<div class="f"><label>Artikel</label><span>RAD-VG-230</span><em>Vigo</em></div><div class="f"><label>Verkaufsorg.</label><span>1000</span><em>Inland</em></div>
+<div class="f"><label>Vertriebsweg</label><span>10</span><em>Fachhandel</em></div><div class="f"><label>Gültig ab</label><span>01.01.2027</span><em></em></div>
+<div class="f"><label>Währung</label><span>EUR</span><em>Euro</em></div><div class="f"><label>Mengeneinheit</label><span>1 ST</span><em>Stück</em></div>
+</div></section>
+<section class="box"><h2>Kalkulationsschema</h2><div class="tw"><table>
+<thead><tr><th></th><th class="c">Nr.</th><th>Bezeichnung</th><th class="n" style="width:120px">Satz</th><th class="n" style="width:140px">Betrag</th></tr></thead>
+<tbody>
+<tr class="sum"><td class="sel"></td><td class="c">1</td><td>Selbstkosten</td><td></td><td class="in"><label class="u"><input id="sk" readonly tabindex="-1" value="3.153,13" aria-label="Selbstkosten in Euro" inputmode="decimal" enterkeyhint="next" autocomplete="off"><b>€</b></label></td></tr>
+<tr class=""><td class="sel"></td><td class="c">2</td><td>+ Gewinn</td><td class="in"><label class="u"><input id="g" readonly tabindex="-1" value="15" aria-label="Gewinn in Prozent" inputmode="decimal" enterkeyhint="next" autocomplete="off"><b>%</b></label></td><td class="n" id="gb"></td></tr>
+<tr class="sum"><td class="sel"></td><td class="c">3</td><td>= Barverkaufspreis</td><td></td><td class="n" id="bvp"></td></tr>
+<tr class=""><td class="sel"></td><td class="c">4</td><td>+ Kundenskonto</td><td class="in"><label class="u"><input id="s" aria-label="Kundenskonto in Prozent" inputmode="decimal" enterkeyhint="next" autocomplete="off"><b>%</b></label></td><td class="n" id="sb"></td></tr>
+<tr class="sum"><td class="sel"></td><td class="c">5</td><td>= Zielverkaufspreis</td><td></td><td class="n" id="zvp"></td></tr>
+<tr class=""><td class="sel"></td><td class="c">6</td><td>+ Kundenrabatt</td><td class="in"><label class="u"><input id="r" aria-label="Kundenrabatt in Prozent" inputmode="decimal" enterkeyhint="next" autocomplete="off"><b>%</b></label></td><td class="n" id="rb"></td></tr>
+<tr class="fin"><td class="sel"></td><td class="c">7</td><td>= Listenverkaufspreis (netto)</td><td></td><td class="n" id="lvp"></td></tr>
+</tbody></table></div></section>
+<section class="box task"><h2 class="dh"><img src="data:image/png;base64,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" alt="Symbol Differenzierung">Schon fertig?</h2><div class="tb">
+<p><b>Tauscht euch über folgende Fragen aus:</b></p>
+<ol>
+<li>In welcher Situation würdest du als Unternehmen auf Gewinn verzichten?</li>
+<li>Du verkaufst ein gebrauchtes Smartphone
+<ul><li>auf Kleinanzeigen</li><li>an einen guten Freund</li></ul>
+Welchen Verhandlungsspielraum planst du ein?</li>
+</ol>
+</div></section>
+</div>
+<footer><span id="msg" role="status"></span><div class="sys"><span>DEV (1) 100</span><span>ERP-System</span></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{let s=$(id).value.replace(/[\s€%]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return s===''?null:Number(s)};
+const rund=v=>Math.round((v+Number.EPSILON)*100)/100;
+const eur=v=>v==null?'':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+
+function calc(){
+ const sk=num('sk'),g=num('g'),s=num('s'),r=num('r');
+ const ok=(v,max)=>v!=null&&v>=0&&v<max;
+ let gb=null,bvp=null,sb=null,zvp=null,rb=null,lvp=null;
+ if(ok(sk,Infinity)&&ok(g,Infinity)){gb=rund(sk*g/100);bvp=rund(sk+gb)}
+ // Skonto und Rabatt werden "im Hundert" gerechnet
+ if(bvp!=null&&ok(s,100)){zvp=rund(bvp/(1-s/100));sb=rund(zvp-bvp)}
+ if(zvp!=null&&ok(r,100)){lvp=rund(zvp/(1-r/100));rb=rund(lvp-zvp)}
+ for(const [id,v] of Object.entries({gb,bvp,sb,zvp,rb,lvp})) $(id).textContent=eur(v);
+ const bad=[sk,g,s,r].some(v=>v!=null&&!(v>=0))||s>=100||r>=100;
+ $('msg').textContent=bad?'⛔ Ungültige Eingabe':lvp!=null?'✅ Kalkulation vollständig':'ℹ️ Skonto und Rabatt eingeben';
+}
+function set(g,s,r){$('g').value=g;$('s').value=s;$('r').value=r;calc()}
+$('clear').onclick=()=>set('15','','');
+document.addEventListener('input',e=>{if(e.target.id!=='cmd')calc()});
+set('15','','');
+
+const say=t=>$('msg').textContent=t;
+
+function jpg(){
+ const lv=$('lvp').textContent;
+ if(!lv){say('⛔ Kalkulation ist unvollständig');return}
+ const rows=[...document.querySelectorAll('tbody tr')].map(tr=>{
+  const t=[...tr.children];
+  const val=c=>{const i=c.querySelector('input');return i?(i.value?i.value+(c.querySelector('b')?' '+c.querySelector('b').textContent:''):''):c.textContent};
+  return {nr:t[1].textContent,bez:t[2].childNodes[0].textContent,pct:val(t[3]),amt:val(t[4]),cls:tr.className};
+ });
+ const S=2,W=900,RH=44,HH=56,top=70,H=top+HH+rows.length*RH+50;
+ const c=document.createElement('canvas');c.width=W*S;c.height=H*S;
+ const x=c.getContext('2d');x.scale(S,S);
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ x.fillStyle='#0a2c55';x.font='bold 20px Tahoma,Arial,sans-serif';x.textBaseline='middle';
+ x.fillText('Verkaufskalkulation Vigo (Artikel-Nr. RAD-VG-230)',20,34);
+ let y=top;
+ x.fillStyle='#dbe7f5';x.fillRect(20,y,W-40,HH);
+ x.fillStyle='#0a2c55';x.font='bold 15px Tahoma,Arial,sans-serif';
+ x.textAlign='left';x.fillText('Nr.',30,y+HH/2);x.fillText('Position',90,y+HH/2);
+ x.textAlign='right';x.fillText('Satz',640,y+HH/2);x.fillText('Betrag',870,y+HH/2);
+ y+=HH;
+ rows.forEach(r=>{
+  if(r.cls==='fin'){x.fillStyle='#fdf3b5';x.fillRect(20,y,W-40,RH)}
+  else if(r.cls==='sum'){x.fillStyle='#f3f6fa';x.fillRect(20,y,W-40,RH)}
+  x.fillStyle='#000';
+  x.font=(r.cls?'bold ':'')+'16px Tahoma,Arial,sans-serif';
+  x.textAlign='left';x.fillText(r.nr,30,y+RH/2);x.fillText(r.bez,90,y+RH/2);
+  x.textAlign='right';x.fillText(r.pct,640,y+RH/2);x.fillText(r.amt,870,y+RH/2);
+  x.strokeStyle='#b7c6d9';x.lineWidth=1;x.beginPath();x.moveTo(20,y+RH+.5);x.lineTo(W-20,y+RH+.5);x.stroke();
+  if(r.cls==='fin'){x.strokeStyle='#222';x.lineWidth=2;x.beginPath();x.moveTo(20,y);x.lineTo(W-20,y);x.stroke()}
+  y+=RH;
+ });
+ x.strokeStyle='#8c96a8';x.lineWidth=1;x.strokeRect(20.5,top+.5,W-41,HH+rows.length*RH);
+ x.fillStyle='#6b7a90';x.font='12px Tahoma,Arial,sans-serif';x.textAlign='left';
+ x.fillText('Erstellt am '+new Date().toLocaleDateString('de-DE')+' · Schulungsnachbau',20,H-20);
+ c.toBlob(b=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='Verkaufskalkulation_RAD-VG-230.jpg';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  say('✅ Kalkulation gesichert: Verkaufskalkulation_RAD-VG-230.jpg');
+ },'image/jpeg',.95);
+}
+const actions={
+ save:jpg,
+ clear:()=>set('15','',''),
+ print:()=>window.print(),
+ help:()=>say('ℹ️ F3 Leeren · Strg+S Sichern')
+};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=actions[b.dataset.a]);
+$('enter').onclick=()=>{calc();if($('cmd').value.trim()){say('⛔ Transaktion ist in diesem Nachbau nicht vorhanden');$('cmd').value=''}};
+document.addEventListener('focusin',e=>{if(e.target.matches('td input'))e.target.select()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.tagName==='INPUT'){
+  $('enter').click();
+  const f=['s','r'],i=f.indexOf(e.target.id);
+  if(i>=0) f[i+1]?$(f[i+1]).focus():e.target.blur();
+ }
+ else if(e.key==='F3'){e.preventDefault();actions.clear()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();actions.save()}
+});
+</script>
+</body>
+</html>
