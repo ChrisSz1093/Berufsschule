@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Verkaufskalkulation Vigo (Schulungsnachbau)</title>
+<title>ERP-System</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:12px Tahoma,"Segoe UI",Arial,sans-serif;color:#000;background:#e4edf6;height:100vh;display:flex;flex-direction:column}
@@ -183,7 +183,7 @@ function jpg(){
  });
  x.strokeStyle='#8c96a8';x.lineWidth=1;x.strokeRect(20.5,top+.5,W-41,HH+rows.length*RH);
  x.fillStyle='#6b7a90';x.font='12px Tahoma,Arial,sans-serif';x.textAlign='left';
- x.fillText('Erstellt am '+new Date().toLocaleDateString('de-DE')+' · Schulungsnachbau',20,H-20);
+ x.fillText('Erstellt am '+new Date().toLocaleDateString('de-DE')+'',20,H-20);
  c.toBlob(b=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(b);
   a.download='Verkaufskalkulation_RAD-VG-230.jpg';document.body.appendChild(a);a.click();a.remove();
@@ -198,7 +198,7 @@ const actions={
  help:()=>say('ℹ️ F3 Leeren · Strg+S Sichern')
 };
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=actions[b.dataset.a]);
-$('enter').onclick=()=>{calc();if($('cmd').value.trim()){say('⛔ Transaktion ist in diesem Nachbau nicht vorhanden');$('cmd').value=''}};
+$('enter').onclick=()=>{calc();if($('cmd').value.trim()){say('⛔ Transaktion ist nicht vorhanden');$('cmd').value=''}};
 document.addEventListener('focusin',e=>{if(e.target.matches('td input'))e.target.select()});
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.tagName==='INPUT'){
